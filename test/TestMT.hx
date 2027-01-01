@@ -4,8 +4,8 @@ import backend.ClientPrefs;
 import backend.Conductor;
 import backend.Difficulty;
 import backend.Paths;
-import fluxmodchart.FluxModChart;
-import fluxmodchart.FluxMTBridge;
+import skmodchart.SKModChart;
+import skmodchart.SKMTBridge;
 import modchart.Manager;
 import modchart.backend.math.Vector3;
 import modcharting.ModchartFuncs;
@@ -19,7 +19,7 @@ import states.PlayState;
 /**
  * Pruebas de la compatibilidad con Modcharting Tools (sin Flixel: test/stubs).
  *   haxe test/test.hxml
- *   FLUXMODCHART_SONG=<carpeta con un modchart.json> haxe test/test.hxml   (además prueba esa canción entera)
+ *   SKMODCHART_SONG=<carpeta con un modchart.json> haxe test/test.hxml   (además prueba esa canción entera)
  */
 class TestMT
 {
@@ -44,7 +44,7 @@ class TestMT
 		if (PlayfieldRenderer.current != null)
 			PlayfieldRenderer.current.destroy();
 		Manager.instance = null;
-		FluxModChart.setMTVersion('edwhak');
+		SKModChart.setMTVersion('edwhak');
 		ClientPrefs.data.downScroll = downScroll;
 		PlayState.SONG = {song: song, speed: speed, bpm: bpm};
 		Conductor.bpm = bpm;
@@ -53,7 +53,7 @@ class TestMT
 		var game = new PlayState();
 		game.songSpeed = speed;
 		game.makeStrums(4, downScroll);
-		FluxModChart.onStrumsCreated(game);
+		SKModChart.onStrumsCreated(game);
 		return game;
 	}
 
@@ -106,7 +106,7 @@ class TestMT
 		testCustom();
 		testJson();
 		testTodos();
-		var song = Sys.getEnv('FLUXMODCHART_SONG');
+		var song = Sys.getEnv('SKMODCHART_SONG');
 		if (song != null && song.length > 0)
 			testCancion(song);
 		Sys.println('$checks pruebas, $fails fallas');
@@ -130,7 +130,7 @@ class TestMT
 		check('startMod enciende el modchart', r != null && r.used && r.drawing && Manager.instance != null);
 		check('el Manager va arriba de las notas', game.members.indexOf(Manager.instance) == game.members.indexOf(game.noteGroup) + 1);
 		var ids = Manager.instance.playfields[0].modifiers.ids();
-		check('el puente va después de reverse', ids.join(',') == 'reverse,${FluxMTBridge.NAME},confusion,stealth,skew,zoom', ids.join(','));
+		check('el puente va después de reverse', ids.join(',') == 'reverse,${SKMTBridge.NAME},confusion,stealth,skew,zoom', ids.join(','));
 		check('modificadores por carril', r.modifiers.exists('x0') && r.modifiers.exists('confusion7') && !r.modifiers.exists('x8'));
 
 		var s = r.getStrumData(new NotePositionData(), 0, 0);
@@ -206,7 +206,7 @@ class TestMT
 
 		newSong();
 		Conductor.songPosition = 1000;
-		check('versión original', FluxModChart.setMTVersion('zoro') == 'original');
+		check('versión original', SKModChart.setMTVersion('zoro') == 'original');
 		startMod('tipsy', 'TipsyXModifier', '', -1);
 		ModchartFuncs.setMod('tipsy', 1);
 		var r = PlayfieldRenderer.current;
@@ -215,16 +215,16 @@ class TestMT
 		near('tipsy de Modcharting Tools 1.0.1', og, flixel.math.FlxMath.fastCos(1000 * 0.001 * 1.2 + 1 * 2.0 + 1 * 0.2) * 112 * 0.4, 1e-9);
 
 		newSong();
-		FluxModChart.setMTVersion('glow');
+		SKModChart.setMTVersion('glow');
 		startMod('reverse', 'Reverse', '', -1);
 		ModchartFuncs.setMod('reverse', 1);
 		var r = PlayfieldRenderer.current;
 		var center = 720 / 2 - 112 / 2;
 		near('reverse de Glowsoony refleja desde el centro', r.getStrumData(new NotePositionData(), 0, 0).y, 50 - 2 * (50 - center));
 		near('glow usa 0.55', r.getNoteData(new NotePositionData(), 0, 0, 1000, 1000).y, 50 + 550 - 2 * (50 + 550 - center));
-		check('versión que no existe', FluxModChart.setMTVersion('nada') == 'glow');
+		check('versión que no existe', SKModChart.setMTVersion('nada') == 'glow');
 		r.destroy();
-		check('cada canción empieza con edwhak', FluxModChart.mtVersion == 'edwhak');
+		check('cada canción empieza con edwhak', SKModChart.mtVersion == 'edwhak');
 	}
 
 	static function testEventos()
@@ -280,7 +280,7 @@ class TestMT
 		check('addPlayfield de Modcharting Tools', index == 1 && r.playfields.length == 2 && Manager.instance.playfields.length == 2);
 		startMod('zPF1', 'ZModifier', '', 1);
 		ModchartFuncs.setMod('zPF1', -300);
-		check('cada PlayField tiene su puente', Manager.instance.playfields[1].modifiers.ids()[1] == FluxMTBridge.NAME);
+		check('cada PlayField tiene su puente', Manager.instance.playfields[1].modifiers.ids()[1] == SKMTBridge.NAME);
 		near('el modificador del playfield 1 solo mueve ese', r.getStrumData(new NotePositionData(), 0, 1).z, -300);
 		near('el playfield 0 no se mueve', r.getStrumData(new NotePositionData(), 0, 0).z, 0);
 		ModchartFuncs.addPlayfield(100, -20, 0);
@@ -311,7 +311,7 @@ class TestMT
 		var game = newSong(false, 1, 120, 'con-modchart');
 		var r = PlayfieldRenderer.current;
 		check('modchart.json se carga solo', r != null && r.used && r.modchart.loaded, r == null ? 'sin renderer' : r.modchart.path);
-		check('mtVersion del json', FluxModChart.mtVersion == 'original');
+		check('mtVersion del json', SKModChart.mtVersion == 'original');
 		check('playfields del json', r.playfields.length == 2 && Manager.instance.playfields.length == 2);
 		check('modificadores del json', r.modifiers.exists('drunk') && r.modifiers.exists('tipsyLane') && r.modifiers.get('tipsyLane').targetLane == 5);
 		check('clase original por mtVersion', Type.getClassName(Type.getClass(r.modifiers.get('mini'))) == 'modcharting.variants.original.MiniModifier');
@@ -360,7 +360,7 @@ class TestMT
 		for (version in ['edwhak', 'original', 'glow'])
 		{
 			newSong();
-			FluxModChart.setMTVersion(version);
+			SKModChart.setMTVersion(version);
 			Conductor.songPosition = 12345;
 			var r = PlayfieldRenderer.get();
 			var names = base.concat(variants.get(version));
@@ -402,7 +402,7 @@ class TestMT
 	/** Una canción entera de Modcharting Tools (por ejemplo la carpeta fusion-reactor de sus ejemplos). */
 	static function testCancion(folder:String)
 	{
-		var tmp = '/tmp/fluxmodchart_cancion';
+		var tmp = '/tmp/skmodchart_cancion';
 		var song = 'cancion';
 		sys.FileSystem.createDirectory('$tmp/data/$song');
 		sys.io.File.copy('$folder/modchart.json', '$tmp/data/$song/modchart.json');

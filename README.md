@@ -1,19 +1,22 @@
-# FluxModChart
+# SKModChart
 
-Add-on de modcharts para **[Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine)** encima de **[FunkinModchart](https://github.com/TheoDevelops/FunkinModchart)**.
+Add-on de modcharts para **[SKEngine](https://github.com/darnellpsych-funkin/FNF-SKEngine)** encima de **[FunkinModchart](https://github.com/TheoDevelops/FunkinModchart)**.
+
+Antes se llamaba **FluxModChart**. Es la misma librería: los `modchart.json` y los scripts siguen igual, y los engines que llaman a `fluxmodchart.FluxModChart` también.
 
 La versión 1.0 agrega la **compatibilidad con Modcharting Tools** (el de [TheZoroForce240](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) y sus forks): los mods de Psych que traen un `modchart.json` o que usan `startMod`, `ease`, `set`... funcionan sin cambiar nada.
 
 | Engine | Estado |
 |---|---|
-| [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) | Viene incluido |
+| [SKEngine](https://github.com/darnellpsych-funkin/FNF-SKEngine) | Viene incluido |
+| [SK Slice Engine](https://github.com/darnellpsych-funkin/SK-Slice-Engine) | Viene incluido |
 | Psych Engine 0.7 / 1.0 (con FunkinModchart) | Se puede agregar (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
 
 ## Cómo funciona
 
-Modcharting Tools calcula dónde va cada flecha y cada nota (posición, ángulo, escala, transparencia, z) y las dibuja con su propio `PlayfieldRenderer`. FluxModChart hace **las mismas cuentas** (el código de los modificadores es el de Modcharting Tools) y se las pasa a FunkinModchart, que dibuja todo:
+Modcharting Tools calcula dónde va cada flecha y cada nota (posición, ángulo, escala, transparencia, z) y las dibuja con su propio `PlayfieldRenderer`. SKModChart hace **las mismas cuentas** (el código de los modificadores es el de Modcharting Tools) y se las pasa a FunkinModchart, que dibuja todo:
 
-- Un modificador de FunkinModchart (`fluxmodchart.FluxMTBridge`) va justo después de `reverse` en cada PlayField y pone cada flecha, nota y splash donde la pondría Modcharting Tools.
+- Un modificador de FunkinModchart (`skmodchart.SKMTBridge`) va justo después de `reverse` en cada PlayField y pone cada flecha, nota y splash donde la pondría Modcharting Tools.
 - FunkinModchart hace la perspectiva igual que Modcharting Tools (FOV de 90°, `z * 0.001` desde el centro de la pantalla), así que la posición, el tamaño y el orden por `z` quedan iguales.
 - Cada playfield de Modcharting Tools es un PlayField de FunkinModchart. Las notas largas siguen el mismo camino (con las notas largas curvas de FunkinModchart).
 - Los modificadores de FunkinModchart (`startModchart`, `setPercent`...) se pueden usar al mismo tiempo: se suman después.
@@ -42,7 +45,7 @@ En `data/<canción>/` de la canción (en el mod o en assets). Primero se busca `
 
 - `modifiers`: `[nombre, clase, tipo, playfield, carril]`. El tipo es `""` (todos), `"player"`, `"opponent"` o `"lane"` (con el carril, de `0` a `7` en 4K: primero los del oponente). El playfield `-1` es en todos.
 - `events`: `["set", [beat, "valor, modificador, ..."]]` y `["ease", [beat, duración en beats, ease, "valor, modificador, ..."]]`. `modificador:sub` cambia un submodificador (`drunk:speed`). El tercer valor `[true, veces, beats]` repite el evento.
-- `"mtVersion"` (de FluxModChart, opcional): `"original"`, `"edwhak"` o `"glow"` (ver [Versiones](#versiones)).
+- `"mtVersion"` (de SKModChart, opcional): `"original"`, `"edwhak"` o `"glow"` (ver [Versiones](#versiones)).
 - `customMods/<Nombre>.hx` al lado del json: modificadores hechos en HScript (con el HScript de Psych). El script define `initMod(mod)` y ahí cambia `mod.noteMath`, `mod.strumMath`, `mod.incomingAngleMath`, `mod.curPosMath` o `mod.noteDistMath`. En el json se usan con su nombre como clase.
 
 ### Funciones de Lua
@@ -61,8 +64,8 @@ En `data/<canción>/` de la canción (en el mod o en assets). Primero se busca `
 | `tweenModifier(nombre, valor, segundos, ease, tag)` | Tween desde ahora |
 | `tweenModifierSubValue(nombre, sub, valor, segundos, ease, tag)` | Tween de un submodificador |
 | `setModEaseFunc(nombre, ease)` | El ease de los `EaseCurve` |
-| `getMod(nombre)` / `getSubMod(nombre, sub)` | El valor actual (de FluxModChart) |
-| `setModchartingToolsVersion(versión)` | `'original'`, `'edwhak'` o `'glow'` (de FluxModChart) |
+| `getMod(nombre)` / `getSubMod(nombre, sub)` | El valor actual (de SKModChart) |
+| `setModchartingToolsVersion(versión)` | `'original'`, `'edwhak'` o `'glow'` (de SKModChart) |
 
 Cuando termina un tween se llama `onModifierComplete(tag)` en los scripts (como en el fork de EdwhakKB). `addPlayfield()` sin `x, y, z` en una canción que no usa Modcharting Tools sigue siendo el de FunkinModchart.
 
@@ -118,23 +121,23 @@ Más de 240: los de Modcharting Tools (`Drunk`, `Tipsy`, `Reverse`, `IncomingAng
 
 ## Agregarlo a un engine
 
-En Psych Engine 0.7 / 1.0 con FunkinModchart (en Flux Engine ya está):
+En Psych Engine 0.7 / 1.0 con FunkinModchart (en SKEngine ya está):
 
-1. Agregar `src` como classpath (o `haxelib git fluxmodchart https://github.com/darnellpsych-funkin/FluxModChart`).
+1. Agregar `src` como classpath (o `haxelib git skmodchart https://github.com/darnellpsych-funkin/FluxModChart`).
 2. En `PlayState`:
    ```haxe
    public var playfieldRenderer(get, never):modcharting.PlayfieldRenderer;
    function get_playfieldRenderer() return modcharting.PlayfieldRenderer.get();
    ```
-   y en `startCountdown()`, después de `generateStaticArrows(1)`: `fluxmodchart.FluxModChart.onStrumsCreated(this);`
+   y en `startCountdown()`, después de `generateStaticArrows(1)`: `skmodchart.SKModChart.onStrumsCreated(this);`
 3. Las funciones: `modcharting.ModchartFuncs.loadLuaFunctions(this)` en el constructor de `FunkinLua` y `modcharting.ModchartFuncs.loadHScriptFunctions(this)` en el `preset()` de `HScript`.
 
 ## Pruebas
 
-Sin Flixel (con `test/stubs`): `haxe test/test.hxml`, o compiladas a C++ con `haxe test/test-cpp.hxml`. Con `FLUXMODCHART_SONG=<carpeta con un modchart.json>` además juega esa canción entera.
+Sin Flixel (con `test/stubs`): `haxe test/test.hxml`, o compiladas a C++ con `haxe test/test-cpp.hxml`. Con `SKMODCHART_SONG=<carpeta con un modchart.json>` además juega esa canción entera.
 
 ## Créditos y licencias
 
-- **FluxModChart**: joaquinalonso. El código de `src/fluxmodchart` y las pruebas tienen licencia [EPL 2.0](LICENSE).
+- **SKModChart**: joaquinalonso. El código de `src/skmodchart` y las pruebas tienen licencia [EPL 2.0](LICENSE).
 - **Modcharting Tools**: [TheZoroForce240](https://github.com/TheZoroForce240/FNF-Modcharting-Tools), con UncertainProd, [EdwhakKB](https://github.com/EdwhakKB/FNF-Modcharting-Tools), Vortex2Oblivion, [Glowsoony](https://github.com/Glowsoony/FNF-Modcharting-Tools) y colaboradores. El código de `src/modcharting` sale de ahí y sigue con licencia [Apache 2.0](LICENSE-Apache-2.0.txt) (ver [NOTICE.md](NOTICE.md)).
 - **FunkinModchart**: [TheoDev](https://github.com/TheoDevelops/FunkinModchart), licencia Apache 2.0 (no viene en este repositorio).
