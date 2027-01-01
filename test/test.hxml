@@ -1,4 +1,4 @@
-# pruebas de FluxModChart sin Flixel (correr desde la carpeta del repo: haxe test/test.hxml)
+# pruebas de SKModChart sin Flixel (correr desde la carpeta del repo: haxe test/test.hxml)
 -cp src
 -cp test/stubs
 -cp test
